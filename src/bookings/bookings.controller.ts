@@ -47,7 +47,7 @@ export class BookingsController {
     return { id: booking.id, status: status.name, startsAt };
   }
 
-  @Get('me')
+  @Get(['', 'me'])
   findMine(@Req() req: AuthRequest) {
     return this.bookings.find({
       where: [{ student: { id: req.user.sub } }, { tutor: { id: req.user.sub } }],

@@ -36,7 +36,7 @@ export class EnrollmentsController {
     return this.enrollments.save({ student, course, status });
   }
 
-  @Get('me')
+  @Get(['', 'me'])
   findMine(@Req() req: AuthRequest) {
     return this.enrollments.find({
       where: { student: { id: req.user.sub } },
