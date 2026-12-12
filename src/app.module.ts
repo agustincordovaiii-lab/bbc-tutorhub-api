@@ -17,6 +17,7 @@ import { PaymentMethod } from './payments/payment-method.entity';
 import { PaymentStatus } from './payments/payment-status.entity';
 import { Payment } from './payments/payment.entity';
 import { Feedback } from './feedback/feedback.entity';
+import { SeedService } from './database/seed.service';
 
 @Module({
   imports: [
@@ -39,6 +40,6 @@ import { Feedback } from './feedback/feedback.entity';
     ]),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, SeedService],
 })
 export class AppModule {}
