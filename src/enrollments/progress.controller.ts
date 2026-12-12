@@ -9,16 +9,15 @@ import { Lesson } from '../courses/lesson.entity';
 import { Enrollment } from './enrollment.entity';
 import { LessonProgress } from './lesson-progress.entity';
 
-@Controller('enrollments/:enrollmentId/lessons/:lessonId')
-@UseGuards(JwtAuthGuard)
+@Controller('enrollments/:enrollmentId/progress')@UseGuards(JwtAuthGuard)
 export class ProgressController {
   constructor(
     @InjectRepository(Enrollment) private readonly enrollments: Repository<Enrollment>,
     @InjectRepository(Lesson) private readonly lessons: Repository<Lesson>,
     @InjectRepository(LessonProgress) private readonly progress: Repository<LessonProgress>,
   ) {}
-
-  @Put('complete')
+  
+  @Put(':lessonId')
   async complete(
     @Param('enrollmentId', ParseUUIDPipe) enrollmentId: string,
     @Param('lessonId', ParseUUIDPipe) lessonId: string,
