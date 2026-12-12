@@ -1,9 +1,9 @@
 import {
-  Body, ConflictException, Controller, Get, NotFoundException,
-  Param, ParseUUIDPipe, Post, UseGuards,
+  Body, ConflictException, Controller, Delete, Get, HttpCode, NotFoundException,
+  Param, ParseUUIDPipe, Patch, Post, UseGuards,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsInt, IsNotEmpty, IsString, MaxLength, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -20,6 +20,17 @@ export class CreateLessonDto {
 
   @IsInt() @Min(1)
   position: number;
+}
+
+export class UpdateLessonDto {
+  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(160)
+  title?: string;
+
+  @IsOptional() @IsString() @IsNotEmpty()
+  content?: string;
+
+  @IsOptional() @IsInt() @Min(1)
+  position?: number;
 }
 
 @Controller('courses/:courseId/lessons')
@@ -50,5 +61,43 @@ export class LessonsController {
       throw new ConflictException('Position is already used');
     }
     return this.lessons.save({ ...dto, course });
+  }
+
+  @Patch(':lessonId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  async update(
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Param('lessonId', ParseUUIDPipe) lessonId: string,
+    @Body() dto: UpdateLessonDto,
+  ) {
+    const lesson = await this.lessons.findOneBy({ id: lessonId, course: { id: courseId } });
+    if (!lesson) throw new NotFoundException('Lesson not found');
+    if (
+      dto.position !== undefined &&
+      dto.position !== lesson.position &&
+      (await this.lessons.existsBy({ course: { id: courseId }, position: dto.position }))
+    ) {
+      throw new ConflictException('Position is already used');
+    }
+    await this.lessons.update(lessonId, dto);
+    return this.lessons.findOneBy({ id: lessonId });
+  }
+
+  @Delete(':lessonId')
+  @HttpCode(204)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  async remove(
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Param('lessonId', ParseUUIDPipe) lessonId: string,
+  ) {
+    const lesson = await this.lessons.findOneBy({ id: lessonId, course: { id: courseId } });
+    if (!lesson) throw new NotFoundException('Lesson not found');
+    try {
+      await this.lessons.delete(lessonId);
+    } catch {
+      throw new ConflictException('Lesson has student progress and cannot be deleted');
+    }
   }
 }
