@@ -24,6 +24,7 @@ import { AuthModule } from './auth/auth.module';
 import { CoursesModule } from './courses/courses.module';
 import { EnrollmentsModule } from './enrollments/enrollments.module';
 import { BookingsModule } from './bookings/bookings.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -49,9 +50,9 @@ import { BookingsModule } from './bookings/bookings.module';
     CoursesModule,
     EnrollmentsModule,
     BookingsModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService, SeedService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
-
