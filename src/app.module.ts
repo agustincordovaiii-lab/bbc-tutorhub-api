@@ -18,6 +18,7 @@ import { PaymentStatus } from './payments/payment-status.entity';
 import { Payment } from './payments/payment.entity';
 import { Feedback } from './feedback/feedback.entity';
 import { SeedService } from './database/seed.service';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { SeedService } from './database/seed.service';
       PaymentMethod, PaymentStatus, Payment,
       Feedback,
     ]),
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService, SeedService],
