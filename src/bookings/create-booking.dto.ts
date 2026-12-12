@@ -1,4 +1,4 @@
-import { IsISO8601, IsOptional, IsUrl, IsUUID } from 'class-validator';
+import { IsISO8601, IsUrl, IsUUID } from 'class-validator';
 
 export class CreateBookingDto {
   @IsUUID()
@@ -10,6 +10,6 @@ export class CreateBookingDto {
   @IsISO8601()
   startsAt: string;
 
-  @IsOptional() @IsUrl()
-  meetingUrl?: string;
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  meetingUrl: string;
 }
