@@ -10,6 +10,7 @@ import { User } from '../users/user.entity';
 import { BookingStatus } from './booking-status.entity';
 import { Booking } from './booking.entity';
 import { BookingsController } from './bookings.controller';
+import { PaymentsController } from './payments.controller';
 import { PaymentsFeedbackController } from './payments-feedback.controller';
 
 @Module({
@@ -20,6 +21,6 @@ import { PaymentsFeedbackController } from './payments-feedback.controller';
     ]),
     AuthModule,
   ],
-  controllers: [BookingsController, PaymentsFeedbackController],
+  controllers: [BookingsController, PaymentsFeedbackController, PaymentsController],
 })
 export class BookingsModule {}

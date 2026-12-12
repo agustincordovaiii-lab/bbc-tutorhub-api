@@ -14,7 +14,7 @@ export class SeedService implements OnModuleInit {
     await this.seed(Role, ['student', 'tutor', 'admin']);
     await this.seed(EnrollmentStatus, ['active', 'completed', 'dropped']);
     await this.seed(BookingStatus, ['scheduled', 'cancelled', 'completed']);
-    await this.seed(PaymentStatus, ['pending', 'paid', 'failed']);
+    await this.seed(PaymentStatus, ['pending', 'paid', 'failed', 'refunded']);    
     await this.seed(PaymentMethod, ['cash', 'gcash', 'bank_transfer']);
   }
 
