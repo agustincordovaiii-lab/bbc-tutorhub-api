@@ -11,6 +11,12 @@ import { Lesson } from './courses/lesson.entity';
 import { EnrollmentStatus } from './enrollments/enrollment-status.entity';
 import { Enrollment } from './enrollments/enrollment.entity';
 import { LessonProgress } from './enrollments/lesson-progress.entity';
+import { BookingStatus } from './bookings/booking-status.entity';
+import { Booking } from './bookings/booking.entity';
+import { PaymentMethod } from './payments/payment-method.entity';
+import { PaymentStatus } from './payments/payment-status.entity';
+import { Payment } from './payments/payment.entity';
+import { Feedback } from './feedback/feedback.entity';
 
 @Module({
   imports: [
@@ -27,6 +33,9 @@ import { LessonProgress } from './enrollments/lesson-progress.entity';
     TypeOrmModule.forFeature([
       Role, User, UserProfile, Course, Lesson,
       EnrollmentStatus, Enrollment, LessonProgress,
+      BookingStatus, Booking,
+      PaymentMethod, PaymentStatus, Payment,
+      Feedback,
     ]),
   ],
   controllers: [AppController],
