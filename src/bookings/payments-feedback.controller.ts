@@ -35,7 +35,8 @@ export class PaymentsFeedbackController {
     if (booking.status.name === 'cancelled') {
       throw new BadRequestException('Booking is cancelled');
     }
-    const method = await this.methods.findOneByOrFail({ name: dto.method });
+        const method = await this.methods.findOneBy({ name: dto.method });
+    if (!method) throw new NotFoundException('Payment method not found');
     const status = await this.statuses.findOneByOrFail({ name: 'pending' });
     const payment = await this.payments.save({
       booking: { id },
