@@ -24,7 +24,8 @@ export class AuthService {
     const role = await this.roles.findOneByOrFail({ name: 'student' });
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const user = await this.users.save({ name: dto.name, email, passwordHash, role });
-    return { id: user.id, name: user.name, email: user.email, role: role.name };
+        const accessToken = await this.jwt.signAsync({ sub: user.id, role: role.name });
+    return { id: user.id, name: user.name, email: user.email, role: role.name, accessToken };
   }
 
   async login(dto: LoginDto) {
