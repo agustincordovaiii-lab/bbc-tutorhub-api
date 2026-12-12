@@ -20,6 +20,7 @@ import { Feedback } from './feedback/feedback.entity';
 import { SeedService } from './database/seed.service';
 import { AuthModule } from './auth/auth.module';
 import { CoursesModule } from './courses/courses.module';
+import { EnrollmentsModule } from './enrollments/enrollments.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { CoursesModule } from './courses/courses.module';
     ]),
     AuthModule,
         CoursesModule,
+            EnrollmentsModule,
   ],
   controllers: [AppController],
   providers: [AppService, SeedService],
