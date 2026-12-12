@@ -8,6 +8,9 @@ import { User } from './users/user.entity';
 import { UserProfile } from './users/user-profile.entity';
 import { Course } from './courses/course.entity';
 import { Lesson } from './courses/lesson.entity';
+import { EnrollmentStatus } from './enrollments/enrollment-status.entity';
+import { Enrollment } from './enrollments/enrollment.entity';
+import { LessonProgress } from './enrollments/lesson-progress.entity';
 
 @Module({
   imports: [
@@ -21,7 +24,11 @@ import { Lesson } from './courses/lesson.entity';
         synchronize: true, // development only
       }),
     }),
-TypeOrmModule.forFeature([Role, User, UserProfile, Course, Lesson]),  ],
+    TypeOrmModule.forFeature([
+      Role, User, UserProfile, Course, Lesson,
+      EnrollmentStatus, Enrollment, LessonProgress,
+    ]),
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
