@@ -58,9 +58,8 @@ export class BookingsController {
 
   @Patch(':id/cancel')
   cancel(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthRequest) {
-    return this.changeStatus(id, 'cancelled', [
+        return this.changeStatus(id, 'cancelled', [
       { id, student: { id: req.user.sub } },
-      { id, tutor: { id: req.user.sub } },
     ]);
   }
 
