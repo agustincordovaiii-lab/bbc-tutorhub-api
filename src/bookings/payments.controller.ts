@@ -1,8 +1,9 @@
 import {
-  BadRequestException, Controller, Get, NotFoundException, Param,
+  BadRequestException, Body, Controller, Get, NotFoundException, Param,
   ParseUUIDPipe, Patch, Req, UseGuards,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { IsIn } from 'class-validator';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthRequest } from '../auth/jwt-auth.guard';
@@ -12,6 +13,11 @@ import { PaymentMethod } from '../payments/payment-method.entity';
 import { PaymentStatus } from '../payments/payment-status.entity';
 import { Payment } from '../payments/payment.entity';
 import { Booking } from './booking.entity';
+
+export class UpdatePaymentDto {
+  @IsIn(['paid', 'refunded'])
+  status: string;
+}
 
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -53,32 +59,24 @@ export class PaymentsController {
     }));
   }
 
-  @Patch('payments/:id/confirm')
+  @Patch('payments/:id')
   @Roles('admin')
-  confirm(@Param('id', ParseUUIDPipe) id: string) {
-    return this.change(id, 'pending', 'paid');
-  }
-
-  @Patch('payments/:id/refund')
-  @Roles('admin')
-  refund(@Param('id', ParseUUIDPipe) id: string) {
-    return this.change(id, 'paid', 'refunded');
-  }
-
-  private async change(id: string, from: string, to: string) {
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePaymentDto) {
     const payment = await this.payments.findOne({
       where: { id },
       relations: { status: true },
     });
     if (!payment) throw new NotFoundException('Payment not found');
+
+    const from = dto.status === 'paid' ? 'pending' : 'paid';
     if (payment.status.name !== from) {
-      throw new BadRequestException(`Only ${from} payments can be changed to ${to}`);
+      throw new BadRequestException(`Only ${from} payments can be changed to ${dto.status}`);
     }
-    const status = await this.statuses.findOneByOrFail({ name: to });
+    const status = await this.statuses.findOneByOrFail({ name: dto.status });
     await this.payments.update(id, {
       status,
-      ...(to === 'paid' ? { paidAt: new Date() } : {}),
+      ...(dto.status === 'paid' ? { paidAt: new Date() } : {}),
     });
-    return { id, status: to };
+    return { id, status: dto.status };
   }
 }
