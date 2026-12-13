@@ -1,10 +1,7 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUrl, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUrl, Max, MaxLength, Min } from 'class-validator';
 
 export class UpdateProfileDto {
-  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(100)
-  name?: string;
-
-  @IsOptional() @IsString() @MaxLength(10)
+  @IsOptional() @IsIn(['BSIT', 'BSIS', 'BSCS'])
   program?: string;
 
   @IsOptional() @IsInt() @Min(1) @Max(10)

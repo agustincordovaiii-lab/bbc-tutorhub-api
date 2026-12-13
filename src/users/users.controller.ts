@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Patch, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Put, Req, UseGuards } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -7,7 +7,7 @@ import { UpdateProfileDto } from './update-profile.dto';
 import { UserProfile } from './user-profile.entity';
 import { User } from './user.entity';
 
-@Controller('users')
+@Controller('users/me/profile')
 @UseGuards(JwtAuthGuard)
 export class UsersController {
   constructor(
@@ -15,22 +15,24 @@ export class UsersController {
     @InjectRepository(UserProfile) private readonly profiles: Repository<UserProfile>,
   ) {}
 
-  @Get('me')
+  @Get()
   me(@Req() req: AuthRequest) {
     return this.view(req.user.sub);
   }
 
-  @Patch('me')
-  async update(@Body() dto: UpdateProfileDto, @Req() req: AuthRequest) {
-    const { name, ...fields } = dto;
-    if (name) await this.users.update(req.user.sub, { name });
-    if (Object.keys(fields).length > 0) {
-      const existing = await this.profiles.findOneBy({ user: { id: req.user.sub } });
-      if (existing) {
-        await this.profiles.update(existing.id, fields);
-      } else {
-        await this.profiles.save({ user: { id: req.user.sub }, ...fields });
-      }
+  @Put()
+  async replace(@Body() dto: UpdateProfileDto, @Req() req: AuthRequest) {
+    const fields = {
+      program: dto.program ?? null,
+      yearLevel: dto.yearLevel ?? null,
+      bio: dto.bio ?? null,
+      avatarUrl: dto.avatarUrl ?? null,
+    };
+    const existing = await this.profiles.findOneBy({ user: { id: req.user.sub } });
+    if (existing) {
+      await this.profiles.update(existing.id, fields);
+    } else {
+      await this.profiles.save({ user: { id: req.user.sub }, ...fields });
     }
     return this.view(req.user.sub);
   }
