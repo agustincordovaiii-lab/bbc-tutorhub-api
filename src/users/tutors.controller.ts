@@ -1,24 +1,39 @@
-import { Controller, Get, NotFoundException, Param, ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Param, ParseUUIDPipe } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Feedback } from '../feedback/feedback.entity';
+import { UserProfile } from './user-profile.entity';
 import { User } from './user.entity';
 
 @Controller('tutors')
-@UseGuards(JwtAuthGuard)
 export class TutorsController {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
+    @InjectRepository(UserProfile) private readonly profiles: Repository<UserProfile>,
     @InjectRepository(Feedback) private readonly feedback: Repository<Feedback>,
   ) {}
 
   @Get()
-  findAll() {
-    return this.users.find({
+  async findAll() {
+    const tutors = await this.users.find({
       where: { role: { name: 'tutor' } },
       select: { id: true, name: true },
     });
+    return Promise.all(
+      tutors.map(async (t) => {
+        const profile = await this.profiles.findOneBy({ user: { id: t.id } });
+        return {
+          id: t.id,
+          name: t.name,
+          profile: {
+            program: profile?.program ?? null,
+            yearLevel: profile?.yearLevel ?? null,
+            bio: profile?.bio ?? null,
+            avatarUrl: profile?.avatarUrl ?? null,
+          },
+        };
+      }),
+    );
   }
 
   @Get(':id/feedback')
