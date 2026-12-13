@@ -1,5 +1,5 @@
 import {
-  BadRequestException, Body, ConflictException, Controller, NotFoundException,
+  BadRequestException, Body, ConflictException, Controller, Get, NotFoundException,
   Param, ParseUUIDPipe, Post, Req, UseGuards,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -35,7 +35,7 @@ export class PaymentsFeedbackController {
     if (booking.status.name === 'cancelled') {
       throw new BadRequestException('Booking is cancelled');
     }
-        const method = await this.methods.findOneBy({ name: dto.method });
+    const method = await this.methods.findOneBy({ name: dto.method });
     if (!method) throw new NotFoundException('Payment method not found');
     const status = await this.statuses.findOneByOrFail({ name: 'pending' });
     const payment = await this.payments.save({
@@ -66,6 +66,20 @@ export class PaymentsFeedbackController {
       comment: dto.comment ?? null,
     });
     return { id: saved.id, rating: saved.rating };
+  }
+
+  @Get('feedback')
+  async read(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthRequest) {
+    const booking = await this.bookings.findOne({
+      where: [
+        { id, student: { id: req.user.sub } },
+        { id, tutor: { id: req.user.sub } },
+      ],
+    });
+    if (!booking) throw new NotFoundException('Booking not found');
+    const item = await this.feedback.findOneBy({ booking: { id } });
+    if (!item) throw new NotFoundException('No feedback yet');
+    return item;
   }
 
   private async findOwn(id: string, studentId: string) {
