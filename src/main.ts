@@ -9,7 +9,7 @@ async function bootstrap() {
   app.use(helmet());
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
-  app.enableCors();
+    app.enableCors({ origin: ['http://localhost:3001', 'http://127.0.0.1:3001'] });
 
   const config = new DocumentBuilder()
     .setTitle('BBC TutorHub API')
