@@ -3,7 +3,7 @@ import {
   NotFoundException, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Between, Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthRequest } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -35,6 +35,17 @@ export class BookingsController {
     const startsAt = new Date(dto.startsAt);
     if (startsAt <= new Date()) {
       throw new BadRequestException('startsAt must be in the future');
+    }
+    const clash = await this.bookings.existsBy({
+      tutor: { id: tutor.id },
+      status: { name: 'scheduled' },
+      startsAt: Between(
+        new Date(startsAt.getTime() - 60 * 60 * 1000 + 1),
+        new Date(startsAt.getTime() + 60 * 60 * 1000 - 1),
+      ),
+    });
+    if (clash) {
+      throw new ConflictException('The tutor already has a session at that time');
     }
     const status = await this.statuses.findOneByOrFail({ name: 'scheduled' });
     const booking = await this.bookings.save({
