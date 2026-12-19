@@ -37,8 +37,8 @@ import { UsersModule } from './users/users.module';
         url: config.get<string>('DATABASE_URL'),
         ssl: config.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
         autoLoadEntities: true,
-        synchronize: config.get('DB_SYNC') !== 'false',
-      }),
+        synchronize: config.get('DB_SYNC') === 'true',    
+        }),
     }),
     TypeOrmModule.forFeature([
       Role, User, UserProfile, Course, Lesson,
